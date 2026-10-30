@@ -1,3 +1,4 @@
+import random
 
 while True:
     name = input("Rock, Paper, Scissors? (or type 'quit' to stop): ").strip().title()
@@ -6,14 +7,10 @@ while True:
         print("Thanks for playing!")
         break
 
-    elif name == "Rock":
-        print("Paper")
-
-    elif name == "Paper":
-        print("Scissors")
-
-    elif name == "Scissors":
-        print("Rock")
+    elif name not in ["Rock", "Paper", "Scissors"]:
+        print("Pick between Rock, Paper, and Scissors!")
 
     else:
-        print("Pick between Rock, Paper, and Scissors!")
+        computer = random.choice(["Rock", "Paper", "Scissors"])
+
+        print("Computer chose:", computer)
