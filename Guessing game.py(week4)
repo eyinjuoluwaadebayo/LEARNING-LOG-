@@ -1,16 +1,25 @@
-x = int(input ("Guess the value of x? "))
-y = (35)
-if x > 29 and x < 35:
-       print ("very,close")
-       
-elif x > 24 and x < 30:
-       print("Close but not close enough")
-elif x > 19 and x <  25:
-       print ("Not close enough")
-elif x > 0 and x < 20:
-       print ("Far from it ")
-elif x == 35:
-       print ("Correct the answer is 35 ")
-elif x > 35:
-       print ("Higher than the value")
-       
+import random
+
+y = random.randint(1, 35)
+
+while True:
+    x = int(input("Guess the value of x: "))
+
+    if x == y:
+        print("Correct! The answer is", y)
+        break
+
+    elif x > y:
+        print("Higher than the value")
+
+    elif y - x <= 5:
+        print("Very close")
+
+    elif y - x <= 10:
+        print("Close but not close enough")
+
+    elif y - x <= 15:
+        print("Not close enough")
+
+    else:
+        print("Far from it")
