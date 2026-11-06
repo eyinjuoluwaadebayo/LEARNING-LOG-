@@ -2,7 +2,7 @@ import json
 
 
 def load_contacts(filename="contacts.json"):
-    """Load contacts from a JSON file."""
+    #Load contacts from a JSON file.
     try:
         with open(filename, "r") as file:
             return json.load(file)
@@ -12,7 +12,7 @@ def load_contacts(filename="contacts.json"):
         return []
 
     except json.JSONDecodeError:
-        # The file exists but does not contain valid JSON.
+        #The file exists but does not contain valid JSON.
         print("Warning: contacts.json is not valid JSON. Starting with an empty list.")
         return []
 
@@ -24,7 +24,7 @@ def save_contacts(contacts, filename="contacts.json"):
 
 
 def search_for_person(name, contacts):
-    """Return the matching contact, or None if it is not found."""
+    #Return the matching contact, or None if it is not found.
     for person in contacts:
         if person["name"].lower() == name.lower():
             return person
@@ -33,7 +33,7 @@ def search_for_person(name, contacts):
 
 
 def add_contact(name, house, phone_number, contacts):
-    """Add a contact to the list and return the new contact."""
+    #Add a contact to the list and return the new contact.
     person = {
         "name": name,
         "house": house,
@@ -45,7 +45,7 @@ def add_contact(name, house, phone_number, contacts):
 
 
 def delete_contact(name, contacts):
-    """Delete a contact by name. Return True if deleted, otherwise False."""
+    Delete a contact by name. Return True if deleted, otherwise False.
     person = search_for_person(name, contacts)
 
     if person is None:
