@@ -1,3 +1,4 @@
+
 import random
 
 y = random.randint(1, 35)
@@ -9,16 +10,15 @@ while True:
         print("Correct! The answer is", y)
         break
 
-    elif x > y:
-        print("Higher than the value")
+    distance = abs(y - x)
 
-    elif y - x <= 5:
+    if distance <= 5:
         print("Very close")
 
-    elif y - x <= 10:
+    elif distance <= 10:
         print("Close but not close enough")
 
-    elif y - x <= 15:
+    elif distance <= 15:
         print("Not close enough")
 
     else:
