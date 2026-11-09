@@ -53,14 +53,14 @@ def test_add_contact():
     person = add_contact(
         "Funmi",
         "Oguniyi",
-        "80113159730",
+        "5550101001",
         contacts
     )
 
     assert person == {
         "name": "Funmi",
         "house": "Oguniyi",
-        "phone_number": "09045850639"
+        "phone_number": "5550101001"
     }
 
     assert len(contacts) == 1
@@ -71,7 +71,7 @@ def test_delete_contact():
         {
             "name": "Wisdom",
             "house": "Oguniyi",
-            "phone_number": "08054522430"
+            "phone_number": "5550101002"
         }
     ]
 
@@ -79,4 +79,3 @@ def test_delete_contact():
 
     assert deleted is True
     assert contacts == []
-

@@ -4,11 +4,20 @@ import random
 y = random.randint(1, 35)
 
 while True:
-    x = int(input("Guess the value of x: "))
+    try:
+        x = int(input("Guess the value of x: "))
+    except ValueError:
+        print("Please enter a whole number.")
+        continue
 
     if x == y:
         print("Correct! The answer is", y)
         break
+
+    if x > y:
+        print("Too high.")
+    else:
+        print("Too low.")
 
     distance = abs(y - x)
 

@@ -4,14 +4,15 @@ This is a Python program that converts temperatures between Celsius, Fahrenheit,
 
 ## Files
 
- `main.py` – Contains the main program and allows the user to select a conversion.
- `converters.py` – Contains the functions used to perform the temperature conversions.
-
+ - `main.py` contains the menu and handles user input.
+ - `converters.py` contains the temperature conversion functions and rejects temperatures below absolute zero.
 
 ## Concepts Used
 
-Python functions
- Modules and imports
- User input and output
-Conditional statements
- Formatted strings
+- Python functions
+- Modules and imports
+- User input and output validation
+- Conditional statements
+- Formatted strings
+
+Run the program from this directory with `python main.py`.
