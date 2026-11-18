@@ -5,9 +5,9 @@ A small library program for practicing Python classes.
 ## Files
 
 - `models.py` defines `Book`, `Member`, and `Loan`.
-- `library.py` manages books, members, loans, and JSON data.
+- `library.py` manages the book collection and saves and loads JSON data.
 - `main.py` runs the interactive menu.
-- `test_library.py` contains the pytest tests.
+- `test_library.py` has simple tests that use `assert`.
 
 ## Run the program
 
@@ -17,14 +17,15 @@ From this folder, run:
 python main.py
 ```
 
-The program saves library information in `library.json`.
+The program saves library information in `library.json`. A `Book` can check
+itself out and return itself to the available books.
 
 ## Run the tests
 
 From this folder, run:
 
 ```bash
-python -m pytest -q
+python test_library.py
 ```
 
 ## When are classes useful?

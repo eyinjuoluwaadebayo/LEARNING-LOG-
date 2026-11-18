@@ -1,7 +1,5 @@
 # Import JSON tools so the library can save and load its information.
 import json
-# Import file tools for safely replacing saved data.
-import os
 
 from models import Book, Loan, Member
 
@@ -52,8 +50,6 @@ class Library:
     def save_data(self):
         # Make an empty dictionary for all the library information.
         data = {"books": [], "members": [], "loans": []}
-        # Write to a temporary file next to the real data file.
-        temporary_file = str(self.data_file) + ".tmp"
 
         # Add each book's title and author to the data.
         for book in self.books:
@@ -71,20 +67,11 @@ class Library:
 
         # Try to write the data to the JSON file.
         try:
-            with open(temporary_file, "w", encoding="utf-8") as file:
+            with open(self.data_file, "w") as file:
                 json.dump(data, file, indent=4)
-            # Replace the old data only after the new JSON was written.
-            os.replace(temporary_file, self.data_file)
         # Tell the user if the file could not be written.
         except OSError as error:
             print(f"Could not save library data: {error}")
-            # Try to remove a temporary file left behind after a write error.
-            try:
-                os.remove(temporary_file)
-            except FileNotFoundError:
-                pass
-            except OSError as cleanup_error:
-                print(f"Could not remove temporary file: {cleanup_error}")
             return False
 
         # Tell the caller that saving succeeded.
@@ -94,93 +81,36 @@ class Library:
     def load_data(self):
         # Try to open the saved library data.
         try:
-            with open(self.data_file, "r", encoding="utf-8") as file:
+            with open(self.data_file, "r") as file:
                 data = json.load(file)
         # A missing file means this is a new library.
         except FileNotFoundError:
             return True
-        # Report bytes that are not valid text.
-        except UnicodeDecodeError:
-            print("The library data file is not valid text.")
-            return False
         # Report invalid JSON without replacing the file.
         except json.JSONDecodeError:
             print("The library data file is corrupted.")
             return False
-        # Report other file errors.
-        except OSError as error:
-            print(f"Could not read library data: {error}")
-            return False
 
-        # The saved data must be a dictionary with three lists.
-        if (
-            not isinstance(data, dict)
-            or not isinstance(data.get("books"), list)
-            or not isinstance(data.get("members"), list)
-            or not isinstance(data.get("loans"), list)
-        ):
-            print("The library data file has an invalid format.")
-            return False
-
-        # Build new lists first so bad data does not partly replace this library.
-        books = []
-        members = []
-        loans = []
+        # Clear the current data before adding the saved information.
+        self.books = []
+        self.members = []
+        self.loans = []
 
         # Re-create each book object from its saved title and author.
         for saved_book in data["books"]:
-            if (
-                not isinstance(saved_book, dict)
-                or not isinstance(saved_book.get("title"), str)
-                or not isinstance(saved_book.get("author"), str)
-            ):
-                print("The library data file has an invalid book.")
-                return False
-            books.append(Book(saved_book["title"], saved_book["author"]))
+            self.books.append(Book(saved_book["title"], saved_book["author"]))
 
         # Re-create each member object from its saved name.
         for saved_member in data["members"]:
-            if (
-                not isinstance(saved_member, dict)
-                or not isinstance(saved_member.get("name"), str)
-            ):
-                print("The library data file has an invalid member.")
-                return False
-            members.append(Member(saved_member["name"]))
+            self.members.append(Member(saved_member["name"]))
 
         # Re-create loans by finding the matching book and member objects.
         for saved_loan in data["loans"]:
-            if (
-                not isinstance(saved_loan, dict)
-                or not isinstance(saved_loan.get("title"), str)
-                or not isinstance(saved_loan.get("member_name"), str)
-            ):
-                print("The library data file has an invalid loan.")
-                return False
+            book = self.find_book(saved_loan["title"])
+            member = self.find_member(saved_loan["member_name"])
+            book.check_out()
+            self.loans.append(Loan(book, member))
 
-            loan_book = None
-            for book in books:
-                if book.title.lower() == saved_loan["title"].lower():
-                    loan_book = book
-                    break
-
-            loan_member = None
-            for member in members:
-                if member.name.lower() == saved_loan["member_name"].lower():
-                    loan_member = member
-                    break
-
-            if loan_book is None or loan_member is None or not loan_book.available:
-                print("The library data file has a loan with missing information.")
-                return False
-
-            loan_book.available = False
-            loans.append(Loan(loan_book, loan_member))
-
-        # Replace the empty lists with the completely loaded library data.
-        self.books = books
-        self.members = members
-        self.loans = loans
         return True
 
     # Define a method for adding a book to the library.
@@ -289,7 +219,7 @@ class Library:
             return "This member has reached the borrowing limit."
 
         # Mark the book as unavailable while it is borrowed.
-        book.available = False
+        book.check_out()
         # Create a loan and add it to the active loans list.
         self.loans.append(Loan(book, member))
         # Return a message describing the successful borrow.
@@ -310,7 +240,7 @@ class Library:
             # Find a loan connected to these exact book and member objects.
             if loan.book is book and loan.member is member:
                 # Mark the returned book as available again.
-                loan.book.available = True
+                book.return_book()
                 # Remove this loan from the list of active loans.
                 self.loans.remove(loan)
                 # Return a message using the book's saved title.

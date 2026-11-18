@@ -9,6 +9,20 @@ class Book:
         # A new book is available to borrow.
         self.available = True
 
+    # Mark the book as borrowed if it is available.
+    def check_out(self):
+        if not self.available:
+            return False
+        self.available = False
+        return True
+
+    # Mark the book as available if it was borrowed.
+    def return_book(self):
+        if self.available:
+            return False
+        self.available = True
+        return True
+
 
 # Define a class that describes a library member.
 class Member:
