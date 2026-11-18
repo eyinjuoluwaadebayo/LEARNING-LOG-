@@ -31,3 +31,9 @@ python -m pytest -q
 
 A `Book` class keeps each book's details together. A `Library` class keeps
 the book collection and actions like borrowing and returning together.
+
+
+
+## Classes vs. dictionaries
+A dictionary is useful for storing simple data, but a class allows both data and behavior to be grouped together. With a class
+This makes the code easier to organize, reuse, and maintain as a project grows. Dictionaries are best for simple data storage, while classes are better when an object needs both attributes and actions.
