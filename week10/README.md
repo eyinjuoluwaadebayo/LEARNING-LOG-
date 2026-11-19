@@ -9,7 +9,7 @@ This folder contains a small command-line expense tracker.
 - `expense_data.py` contains functions for adding, editing, listing, saving,
   loading, summarizing, and exporting expenses.
 - `traceback_practice.py` runs example errors for traceback practice.
-- `test_expense_data.py` contains tests using Python's built-in `unittest`.
+- `test_expense_data.py` contains five basic tests using `assert`.
 
 ## Greeting example
 
@@ -48,11 +48,11 @@ over that file.
 ## Run the tests
 
 ```bash
-python -m unittest -v
+python test_expense_data.py
 ```
 
-The tests use temporary folders and check adding, editing, deleting, input
-validation, monthly summaries, JSON saving and loading, and CSV export.
+The tests check adding, editing, deleting, a monthly summary, JSON saving and
+loading, and CSV export.
 
 ## Traceback practice
 

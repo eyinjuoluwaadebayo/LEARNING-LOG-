@@ -1,3 +1,4 @@
 __pycache__/
 expenses.json
+test_expenses.json
 *.csv
