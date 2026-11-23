@@ -1,0 +1,39 @@
+
+import random
+
+player_score = 0
+computer_score = 0
+ties = 0
+
+while True:
+    name = input("Rock, Paper, Scissors? (or type 'quit' to stop): ").strip().title()
+
+    if name == "Quit":
+        print("Thanks for playing!")
+        break
+
+    elif name not in ["Rock", "Paper", "Scissors"]:
+        print("Pick between Rock, Paper, and Scissors!")
+
+    else:
+        computer = random.choice(["Rock", "Paper", "Scissors"])
+
+        print("Computer chose:", computer)
+
+        if name == computer:
+            print("It's a tie!")
+            ties += 1
+
+        elif (name == "Rock" and computer == "Scissors") or \
+             (name == "Paper" and computer == "Rock") or \
+             (name == "Scissors" and computer == "Paper"):
+            print("You win!")
+            player_score += 1
+
+        else:
+            print("Computer wins!")
+            computer_score += 1
+
+        print("Your score:", player_score)
+        print("Computer score:", computer_score)
+        print("Ties:", ties)

@@ -1,0 +1,6 @@
+Bill =float (input ("kindly input the bill?  ")) 
+
+number = float (input ("How many people? "))
+print ("Hold On........")
+z = round ((Bill)  /   (number))
+print (z)
