@@ -36,9 +36,23 @@ the book collection and actions like borrowing and returning together.
 
 
 ## Classes vs. dictionaries
-A dictionary is useful for storing simple data, but a class allows both data and behavior to be grouped together. With a class, this makes the code easier to organize, reuse, and maintain as a project grows. Dictionaries are best for simple data storage, while classes are better when an object needs both attributes and actions.
+A dictionary is useful for storing simple data, but a class groups both data and behavior. With a class, the code is easier to organize, reuse, and maintain as the project grows. Dictionaries are best for simple data storage, while classes are better when an object needs both attributes and actions.
 
 
 ## dictionaries vs. Books
 Dictionaries are like a container, while a  book  is an item; e.g., a dictionary is the whole library that holds the book, while a book is just one book. 
 
+
+## tests 
+For the tests, I tested the following 
+test_book_methods
+test_borrow_and_return_book
+test_duplicate_books
+test_duplicate_members
+test_borrow_limit
+test_invalid_data_file
+test_save_and_load_data
+test_find_book
+test_find_member
+test_borrow_missing_book
+test_borrow_unregistered_member
