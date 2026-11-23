@@ -1,8 +1,8 @@
+import json
 import os
 
 from library import Library
 from models import Book, Member
-
 
 DATA_FILE = "test_library_data.json"
 
@@ -11,28 +11,98 @@ def test_book_methods():
     book = Book("Dune", "Frank Herbert")
 
     assert book.available is True
+
     assert book.check_out() is True
     assert book.available is False
+
     assert book.check_out() is False
+
     assert book.return_book() is True
     assert book.available is True
+
     assert book.return_book() is False
 
 
 def test_borrow_and_return_book():
     library = Library()
+
     book = Book("Dune", "Frank Herbert")
     member = Member("Sam")
+
     library.add_book(book)
     library.add_member(member)
 
-    assert library.borrow_book("Dune", "Sam") == "Sam borrowed Dune."
+    result = library.borrow_book("Dune", "Sam")
+
+    assert result == "Sam borrowed Dune."
     assert book.available is False
     assert len(library.loans) == 1
 
-    assert library.return_book("Dune", "Sam") == "Dune was returned."
+    result = library.return_book("Dune", "Sam")
+
+    assert result == "Dune was returned."
     assert book.available is True
     assert len(library.loans) == 0
+
+
+def test_duplicate_books():
+    library = Library()
+
+    assert library.add_book(
+        Book("Dune", "Frank Herbert")
+    ) is True
+
+    assert library.add_book(
+        Book("Dune", "Another Author")
+    ) is False
+
+
+def test_duplicate_members():
+    library = Library()
+
+    assert library.add_member(
+        Member("Sam")
+    ) is True
+
+    assert library.add_member(
+        Member("Sam")
+    ) is False
+
+
+def test_borrow_limit():
+    library = Library()
+
+    library.add_book(Book("Book1", "Author"))
+    library.add_book(Book("Book2", "Author"))
+    library.add_book(Book("Book3", "Author"))
+
+    library.add_member(Member("Sam"))
+
+    assert library.borrow_book(
+        "Book1",
+        "Sam"
+    ) == "Sam borrowed Book1."
+
+    assert library.borrow_book(
+        "Book2",
+        "Sam"
+    ) == "Sam borrowed Book2."
+
+    assert (
+        library.borrow_book("Book3", "Sam")
+        == "This member has reached the borrowing limit."
+    )
+
+
+def test_invalid_data_file():
+    with open(DATA_FILE, "w") as file:
+        json.dump([1, 2, 3], file)
+
+    library = Library(DATA_FILE)
+
+    assert library.load_data() is False
+
+    os.remove(DATA_FILE)
 
 
 def test_save_and_load_data():
@@ -40,15 +110,19 @@ def test_save_and_load_data():
         os.remove(DATA_FILE)
 
     library = Library(DATA_FILE)
+
     book = Book("Dune", "Frank Herbert")
     member = Member("Sam")
+
     library.add_book(book)
     library.add_member(member)
+
     library.borrow_book("Dune", "Sam")
 
     assert library.save_data() is True
 
     loaded_library = Library(DATA_FILE)
+
     assert loaded_library.load_data() is True
     assert loaded_library.books[0].title == "Dune"
     assert loaded_library.books[0].available is False
@@ -58,8 +132,37 @@ def test_save_and_load_data():
     os.remove(DATA_FILE)
 
 
-if __name__ == "__main__":
-    test_book_methods()
-    test_borrow_and_return_book()
-    test_save_and_load_data()
-    print("All tests passed.")
+def test_find_book():
+    library = Library()
+
+    book = Book("Dune", "Frank Herbert")
+
+    library.add_book(book)
+
+    assert library.find_book("Dune") is book
+    assert library.find_book("Unknown") is None
+
+
+def test_find_member():
+    library = Library()
+
+    member = Member("Sam")
+
+    library.add_member(member)
+
+    assert library.find_member("Sam") is member
+    assert library.find_member("Unknown") is None
+
+
+def test_borrow_missing_book():
+    library = Library()
+
+    library.add_member(Member("Sam"))
+
+    assert (
+        library.borrow_book("Unknown", "Sam")
+        == "That book is not in the library."
+    )
+
+
+def test_borrow_
