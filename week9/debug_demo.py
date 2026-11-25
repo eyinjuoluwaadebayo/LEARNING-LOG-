@@ -1,11 +1,12 @@
-def divide(a, b):
-    result = a / b
-    return result
+def main():
+    name = "Samuel"
+    age = 20
+
+    breakpoint()
+
+    print(name)
+    print(age)
 
 
-x = 10
-y = 2
-
-answer = divide(x, y)
-
-print(answer)
+if __name__ == "__main__":
+    main()
