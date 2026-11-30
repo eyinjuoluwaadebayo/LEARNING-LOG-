@@ -70,6 +70,26 @@ def get_valid_score(subject):
                 "Please enter a valid number."
             )
 
+def get_student_information():
+    name = input("Enter student name: ").strip()
+    student_id = input("Enter student ID: ").strip()
+
+    grades = {
+        "mathematics": get_valid_score("Mathematics"),
+        "english": get_valid_score("English"),
+        "physics": get_valid_score("Physics"),
+        "chemistry": get_valid_score("Chemistry"),
+        "biology": get_valid_score("Biology")
+    }
+
+    student = Student(name, student_id, grades)
+
+    students.append(student)
+
+    save_students()
+
+    print("Student registered successfully.")
+
 
 def delete_a_student():
     student_name = input(
