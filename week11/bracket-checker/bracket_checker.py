@@ -27,7 +27,9 @@ def is_balanced(expression):
 
     return len(stack) == 0
 
-print(is_balanced("{[()]}"))
-print(is_balanced("([)]"))
-print(is_balanced("((()))"))
-print(is_balanced("{[(]}"))
+    
+if __name__ == "__main__":
+    print(is_balanced("{[()]}"))
+    print(is_balanced("([)]"))
+    print(is_balanced("((()))"))
+    print(is_balanced("{[(]}"))
