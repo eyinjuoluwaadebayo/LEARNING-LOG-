@@ -1,3 +1,4 @@
+
 import json
 
 
@@ -23,24 +24,140 @@ class Student:
         self.student_id = student_id
         self.grades = grades
 
+    def calculate_average(self):
+        if not self.grades:
+            return 0
+
+        total = sum(self.grades.values())
+        return total / len(self.grades)
+
 
 students = []
 
 
+def get_valid_name():
+    while True:
+        name = input("Enter student name: ").strip()
+
+        if not valid_name(name):
+            print("Name cannot be empty.")
+        else:
+            return name
+
+
+def check_student_id(student_id):
+    for student in students:
+        if student_id.lower() == student.student_id.lower():
+            return False
+
+    return True
+
+
+def get_valid_student_id():
+    while True:
+        student_id = input("Enter student ID: ").strip()
+
+        if not valid_student_id(student_id):
+            print("Enter a valid ID.")
+            continue
+
+        if not check_student_id(student_id):
+            print("Student ID already exists.")
+            continue
+
+        return student_id
+
+
+def valid_name(name):
+    try:
+        return name.strip() != ""
+    except AttributeError:
+        return False
+
+
+def valid_student_id(student_id):
+    try:
+        return student_id.strip() != ""
+    except AttributeError:
+        return False
+
+
+def valid_grade(grade):
+    if grade is True or grade is False:
+        return False
+
+    try:
+        return 0 <= grade <= 100
+    except TypeError:
+        return False
+
+
+def valid_grades(grades, required_subjects):
+    try:
+        for subject in required_subjects:
+            if subject not in grades:
+                return False
+
+            if not valid_grade(grades[subject]):
+                return False
+
+        return True
+
+    except (TypeError, AttributeError, KeyError):
+        return False
+
+
+def valid_student_records(data):
+    return type(data) == list
+
+
 def load_students():
     try:
-        with open("gradebook.json", "r") as f:
-            data = json.load(f)
+        with open("gradebook.json", "r") as file:
+            data = json.load(file)
 
         students.clear()
 
-        for student_data in data:
-            student = Student(
-                student_data["name"],
-                student_data["student_id"],
-                student_data["grades"]
-            )
+        if not valid_student_records(data):
+            print("Warning: Student data must be a list.")
+            return
 
+        required_subjects = [
+            "mathematics",
+            "english",
+            "physics",
+            "chemistry",
+            "biology"
+        ]
+
+        for student_data in data:
+
+            try:
+                name = student_data["name"]
+                student_id = student_data["student_id"]
+                grades = student_data["grades"]
+
+            except (KeyError, TypeError):
+                print("Warning: Incomplete student record skipped.")
+                continue
+
+            if not valid_name(name):
+                print("Warning: Invalid student name skipped.")
+                continue
+
+            if not valid_student_id(student_id):
+                print("Warning: Invalid student ID skipped.")
+                continue
+
+            if not check_student_id(student_id):
+                print("Warning: Duplicate student ID skipped.")
+                continue
+
+            if not valid_grades(grades, required_subjects):
+                print("Warning: Invalid or incomplete grades skipped.")
+                continue
+
+            student = Student(name, student_id, grades)
             students.append(student)
 
     except FileNotFoundError:
@@ -50,6 +167,7 @@ def load_students():
         print("Warning: gradebook.json contains invalid data.")
         students.clear()
 
+
 def get_valid_score(subject):
     while True:
         try:
@@ -57,22 +175,19 @@ def get_valid_score(subject):
                 input(f"What did you get in {subject}? ")
             )
 
-            if score < 0 or score > 100:
-                print(
-                    "Score must be between 0 and 100."
-                )
+            if not valid_grade(score):
+                print("Score must be between 0 and 100.")
 
             else:
                 return score
 
         except ValueError:
-            print(
-                "Please enter a valid number."
-            )
+            print("Please enter a valid number.")
+
 
 def get_student_information():
-    name = input("Enter student name: ").strip()
-    student_id = input("Enter student ID: ").strip()
+    name = get_valid_name()
+    student_id = get_valid_student_id()
 
     grades = {
         "mathematics": get_valid_score("Mathematics"),
@@ -92,17 +207,17 @@ def get_student_information():
 
 
 def delete_a_student():
-    student_name = input(
-        "Enter the name of the student you want to delete: "
+    student_id = input(
+        "Enter the ID of the student you want to delete: "
     ).strip()
 
     for student in students:
-        if student.name.lower() == student_name.lower():
+        if student.student_id.lower() == student_id.lower():
             students.remove(student)
             save_students()
 
             print(
-                f"Student {student_name} has been deleted."
+                f"Student with ID {student_id} has been deleted."
             )
 
             return
@@ -117,10 +232,8 @@ def view_student_average():
 
     for student in students:
         if student.name.lower() == student_name.lower():
-            grades = student.grades
 
-            total = sum(grades.values())
-            average = total / len(grades)
+            average = student.calculate_average()
 
             print(f"Name: {student.name}")
             print(f"Average: {average:.2f}")
@@ -132,10 +245,8 @@ def view_student_average():
 
 def calculate_each_student_average():
     for student in students:
-        grades = student.grades
 
-        total = sum(grades.values())
-        average = total / len(grades)
+        average = student.calculate_average()
 
         print(f"Name: {student.name}")
         print(f"Average: {average:.2f}")
@@ -149,32 +260,17 @@ def search_for_a_student():
 
     for student in students:
         if student.name.lower() == student_name.lower():
+
             print(f"Name: {student.name}")
-            print(
-                f"Student ID: {student.student_id}"
-            )
+            print(f"Student ID: {student.student_id}")
 
             grades = student.grades
 
-            print(
-                f"Mathematics: {grades['mathematics']}"
-            )
-
-            print(
-                f"English: {grades['english']}"
-            )
-
-            print(
-                f"Physics: {grades['physics']}"
-            )
-
-            print(
-                f"Chemistry: {grades['chemistry']}"
-            )
-
-            print(
-                f"Biology: {grades['biology']}"
-            )
+            print(f"Mathematics: {grades['mathematics']}")
+            print(f"English: {grades['english']}")
+            print(f"Physics: {grades['physics']}")
+            print(f"Chemistry: {grades['chemistry']}")
+            print(f"Biology: {grades['biology']}")
 
             return
 
@@ -187,31 +283,16 @@ def view_all_students():
         return
 
     for student in students:
+
         print(f"Name: {student.name}")
-        print(
-            f"Student ID: {student.student_id}"
-        )
+        print(f"Student ID: {student.student_id}")
 
         grades = student.grades
 
-        print(
-            f"Mathematics: {grades['mathematics']}"
-        )
-
-        print(
-            f"English: {grades['english']}"
-        )
-
-        print(
-            f"Physics: {grades['physics']}"
-        )
-
-        print(
-            f"Chemistry: {grades['chemistry']}"
-        )
-
-        print(
-            f"Biology: {grades['biology']}"
-        )
+        print(f"Mathematics: {grades['mathematics']}")
+        print(f"English: {grades['english']}")
+        print(f"Physics: {grades['physics']}")
+        print(f"Chemistry: {grades['chemistry']}")
+        print(f"Biology: {grades['biology']}")
 
         print("-" * 30)

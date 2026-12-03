@@ -67,6 +67,7 @@ class Library:
             print(f"Could not save library data: {error}")
             return False
 
+    
     def load_data(self):
         try:
             with open(self.data_file, "r") as file:
@@ -83,35 +84,53 @@ class Library:
             print("Invalid library data.")
             return False
 
+        if not isinstance(data.get("books", []), list):
+            print("Invalid books data.")
+            return False
+
+        if not isinstance(data.get("members", []), list):
+            print("Invalid members data.")
+            return False
+
+        if not isinstance(data.get("loans", []), list):
+            print("Invalid loans data.")
+            return False
+
         self.books = []
         self.members = []
         self.loans = []
 
-        for saved_book in data.get("books", []):
-            book = Book(
-                saved_book["title"],
-                saved_book["author"]
-            )
+        try:
+            for saved_book in data.get("books", []):
+                book = Book(
+                    saved_book["title"],
+                    saved_book["author"]
+                )
 
-            self.books.append(book)
+                self.books.append(book)
 
-        for saved_member in data.get("members", []):
-            member = Member(saved_member["name"])
+            for saved_member in data.get("members", []):
+                member = Member(saved_member["name"])
+                self.members.append(member)
 
-            self.members.append(member)
+            for saved_loan in data.get("loans", []):
+                book = self.find_book(saved_loan["title"])
+                member = self.find_member(saved_loan["member_name"])
 
-        for saved_loan in data.get("loans", []):
-            book = self.find_book(saved_loan["title"])
-            member = self.find_member(saved_loan["member_name"])
+                if book is not None and member is not None:
+                    book.check_out()
+                    loan = Loan(book, member)
+                    self.loans.append(loan)
 
-            if book is not None and member is not None:
-                book.check_out()
-
-                loan = Loan(book, member)
-
-                self.loans.append(loan)
+        except (KeyError, TypeError):
+            print("Invalid library data.")
+            self.books = []
+            self.members = []
+            self.loans = []
+            return False
 
         return True
+
 
     def add_book(self, book):
         existing_book = self.find_book(book.title)

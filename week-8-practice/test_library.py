@@ -165,4 +165,51 @@ def test_borrow_missing_book():
     )
 
 
-def test_borrow_
+def test_borrow_missing_member():
+    library = Library()
+
+    library.add_book(Book("Dune", "Frank Herbert"))
+
+    result = library.borrow_book("Dune", "Ghost")
+
+    assert result == "That member is not registered."
+
+def test_load_data_with_missing_author(tmp_path):
+    file = tmp_path / "bad_library.json"
+
+    with open(file, "w") as data_file:
+        json.dump(
+            {
+                "books": [{"title": "Dune"}],
+                "members": [],
+                "loans": []
+            },
+            data_file
+        )
+
+    library = Library(str(file))
+
+    result = library.load_data()
+
+    assert result is False
+    assert library.books == []
+
+def test_load_data_with_invalid_books_type(tmp_path):
+    file = tmp_path / "bad_library.json"
+
+    with open(file, "w") as data_file:
+        json.dump(
+            {
+                "books": "abc",
+                "members": [],
+                "loans": []
+            },
+            data_file
+        )
+
+    library = Library(str(file))
+
+    result = library.load_data()
+
+    assert result is False
+    assert library.books == []
