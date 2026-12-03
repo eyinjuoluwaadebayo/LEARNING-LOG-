@@ -1,11 +1,13 @@
 import os
 from datetime import datetime
 
-
 def organize_by_type(folder_path):
     files = get_files(folder_path)
-    file_types = get_file_types(files, folder_path)
 
+    if not os.path.isdir(folder_path):
+        return
+
+    file_types = get_file_types(files, folder_path)
     for extension in file_types:
         files_for_type = file_types[extension]
 
@@ -33,8 +35,11 @@ def organize_by_type(folder_path):
 
 def organize_by_date(folder_path):
     files = get_files(folder_path)
-    file_dates = get_file_dates(files, folder_path)
 
+    if not os.path.isdir(folder_path):
+        return
+
+    file_dates = get_file_dates(files, folder_path)
     for file_date in file_dates:
         files_for_date = file_dates[file_date]
 
@@ -142,10 +147,17 @@ def create_folder(folder_path):
 
 def move_file(source, destination):
     try:
+        if os.path.exists(destination):
+            print(f"File already exists: {destination}")
+            return False
+
         os.rename(source, destination)
+        return True
 
     except FileNotFoundError:
         print(f"File not found: {source}")
+        return False
 
     except PermissionError:
         print(f"Permission denied: {source}")
+        return False

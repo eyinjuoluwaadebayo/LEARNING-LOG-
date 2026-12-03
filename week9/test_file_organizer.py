@@ -1,6 +1,6 @@
 import os
 
-from file_organizer.week9.organizer import (
+from organizer import (
     get_files,
     get_file_types,
     get_file_dates,
